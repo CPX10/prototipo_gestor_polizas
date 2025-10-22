@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # Servicio principal de la aplicación
+  app:
+    build: .
+    container_name: gestor-polizas-app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./storage:/var/www/html/storage
+      - ./database:/var/www/html/database
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - DB_CONNECTION=sqlite
+      - DB_DATABASE=/var/www/html/database/database.sqlite
+    restart: unless-stopped
+    networks:
+      - gestor-polizas-network
+
+  # Servicio de base de datos MySQL (opcional)
+  mysql:
+    image: mysql:8.0
+    container_name: gestor-polizas-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: gestor_polizas
+      MYSQL_USER: gestor_user
+      MYSQL_PASSWORD: gestor_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+    networks:
+      - gestor-polizas-network
+    profiles:
+      - mysql
+
+  # Servicio de Redis para cache (opcional)
+  redis:
+    image: redis:7-alpine
+    container_name: gestor-polizas-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    networks:
+      - gestor-polizas-network
+    profiles:
+      - redis
+
+volumes:
+  mysql_data:
+
+networks:
+  gestor-polizas-network:
+    driver: bridge
